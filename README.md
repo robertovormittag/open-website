@@ -4,7 +4,7 @@
  | |_| |  _  | |  __/ |_| | | |_| | | |
   \___/|_| |_|_|\___|\__|_| |_|\___|_|
 
-# open-website
+# open-website - Feature Version
 This repository is used for Git and GitHub training
 ## Git Training
 
