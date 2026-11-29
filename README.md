@@ -25,3 +25,7 @@ This section was created in the feature-test branch.
 
 This change will be submitted through a GitHub Pull Request.
 Eingefuegt 20291124 0132
+
+## VS Code Training
+
+My first Git exercise directly in Visual Studio Code.
