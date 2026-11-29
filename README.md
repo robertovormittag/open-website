@@ -29,3 +29,7 @@ Eingefuegt 20291124 0132
 ## VS Code Training
 
 My first Git exercise directly in Visual Studio Code.
+
+## Branch Training in VS Code
+
+My first branch created directly in Visual Studio Code.
