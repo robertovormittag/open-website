@@ -88,10 +88,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .tile .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px; }
 .tile .no { white-space: nowrap; overflow: hidden; }
 .tile .status { flex: none; width: 7px; height: 7px; margin-top: 1px; border-radius: 9999px; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.9); }
-.tile .seatdots { display: flex; flex-wrap: wrap; gap: 2px; }
-.tile .seatdots i { flex: none; width: 6px; height: 6px; border-radius: 2px; }
-.seat-free { background: #248a3d; }
-.seat-busy { box-shadow: inset 0 0 0 1.5px #d70015; }
+.tile .schem { flex: 1; min-height: 0; width: 100%; display: block; }
+
+/* Schemazeichnung: Tische, Stühle, Möbel */
+.schem * { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.schem .d, .schem .tbl, .schem .sofa { fill: #ffffff; stroke: rgba(29,29,31,0.5); }
+.schem .m { fill: rgba(29,29,31,0.55); stroke: none; }
+.schem .c, .schem .b { fill: #248a3d; stroke: none; }
+.schem .busy .d, .schem .busy .tbl, .schem .busy .sofa { fill: #f2f2f7; stroke: rgba(29,29,31,0.3); }
+.schem .busy .m { fill: rgba(29,29,31,0.25); }
+.schem .busy .c, .schem .busy .b { fill: #ffffff; stroke: #d70015; stroke-width: 1.4px; }
+.schem .sel .d { fill: var(--accent); stroke: var(--accent); }
+.schem .sel .m { fill: #ffffff; }
+.schem .sel .c, .schem .sel .b { fill: var(--accent); }
+.schem .neutral .c, .schem .neutral .b { fill: #aeaeb2; }
+.key-desk { flex: none; }
 
 .key { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; color: var(--muted); }
 .key span { display: flex; align-items: center; gap: 6px; }
@@ -138,12 +149,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .label { font-size: 13px; font-weight: 600; color: var(--muted); }
 
-.seats { padding: 14px; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); display: grid; gap: 10px; }
-.seat { min-height: 72px; padding: 8px 4px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
-.seat .sl { font-size: 13px; font-weight: 600; }
-.seat .ss { font-size: 11px; line-height: 1.2; text-align: center; opacity: .85; }
-.seat[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
-.seat:disabled { background-color: #ebebf0; background-image: var(--stripes); box-shadow: none; color: var(--muted); cursor: not-allowed; }
+.seats-wrap { padding: 20px; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+.room-schem { position: relative; margin: 0 auto; max-width: 100%; border: 3px solid rgba(29,29,31,0.7); border-radius: 4px; background: rgba(255,255,255,0.55); }
+.room-schem > .schem { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room-schem .schem * { stroke-width: 1.5px; }
+.room-schem .schem .busy .c, .room-schem .schem .busy .b { stroke-width: 2px; }
+.seat-btn { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; transition: background-color .15s; }
+.seat-btn:hover:not(:disabled) { background: rgba(0,0,0,0.06); }
+.seat-btn:disabled { cursor: not-allowed; }
+.seat-btn .schem { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seat-no { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; font-size: 12px; font-weight: 700; color: var(--ink); pointer-events: none; }
+.seat-btn[aria-pressed="true"] .seat-no { color: #fff; }
+.seat-btn:disabled .seat-no { color: var(--muted); }
+.hint { margin: 0; }
 
 .timeline { position: relative; height: 32px; border-radius: 10px; background: var(--field); overflow: hidden; }
 .timeline .seg { position: absolute; top: 0; bottom: 0; background-color: #ff3b30; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 3px, transparent 3px, transparent 7px); opacity: .85; }

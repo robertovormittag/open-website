@@ -92,9 +92,118 @@
     const seatMode = cats[cat].group !== 'meet';
     const n = seatMode ? Math.max(1, Math.min(8, Math.round(area / (cat === 'pool' ? 260 : 340)))) : 0;
     const cap = seatMode ? n : Math.max(2, Math.round(area / 110));
-    rooms.push({ g: g, id: no, no: no, cat: cat, name: name, wing: wingNames[e[0]], seatMode: seatMode, seats: n, cap: cap });
+    rooms.push({ g: g, id: no, no: no, cat: cat, name: name, wing: wingNames[e[0]], seatMode: seatMode, seats: n, cap: cap, rw: e[4], rh: e[5], tw: e[4] - 8, th: Math.max(8, e[5] - 16) });
   });
   const roomById = (id) => rooms.find((r) => r.id === id);
+
+  // ---------- Schemazeichnungen (Draufsicht in Raum-Einheiten) ----------
+  const f2 = (v) => +v.toFixed(2);
+  const rect = (cls, x, y, w, h, rx) => '<rect class="' + cls + '" x="' + f2(x) + '" y="' + f2(y) + '" width="' + f2(Math.max(0, w)) + '" height="' + f2(Math.max(0, h)) + '" rx="' + f2(rx || 0) + '"></rect>';
+  const circ = (cls, cx, cy, r) => '<circle class="' + cls + '" cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(Math.max(0, r)) + '"></circle>';
+
+  // Ordnet n Arbeitsplätze im Raster an; Reihen paarweise gegenüber (Tischinseln).
+  function deskGrid(W, H, n) {
+    const pad = Math.min(W, H) * 0.05;
+    const iw = W - 2 * pad, ih = H - 2 * pad;
+    let best = null;
+    for (let rows = 1; rows <= n; rows++) {
+      const cols = Math.ceil(n / rows);
+      const cw = iw / cols, ch = ih / rows;
+      const score = Math.abs(Math.log((cw / ch) / 1.05)) + (rows * cols - n) * 0.3 + (rows > 1 && rows % 2 ? 0.2 : 0);
+      if (!best || score < best.score) best = { rows: rows, cols: cols, cw: cw, ch: ch, score: score };
+    }
+    const cells = [];
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / best.cols), c = i % best.cols;
+      const inRow = r === best.rows - 1 ? n - r * best.cols : best.cols;
+      const off = (best.cols - inRow) * best.cw / 2;
+      cells.push({ x: pad + off + c * best.cw, y: pad + r * best.ch, w: best.cw, h: best.ch, chairTop: best.rows > 1 && r % 2 === 0 });
+    }
+    return cells;
+  }
+
+  // Ein Arbeitsplatz: Tisch mit Monitor, Stuhl mit Lehne.
+  function deskSVG(x, y, w, h, chairTop, cls) {
+    const dw = w * 0.82, dh = h * 0.38, dx = x + (w - dw) / 2;
+    const dy = chairTop ? y + h * 0.58 : y + h * 0.04;
+    const r = Math.min(w * 0.17, h * 0.14);
+    const cx = x + w / 2, cy = chairTop ? y + h * 0.36 : y + h * 0.64;
+    const bw = r * 1.7, bh = r * 0.5;
+    const by = chairTop ? cy - r * 1.15 - bh : cy + r * 1.15;
+    const mw = dw * 0.42, mh = Math.max(dh * 0.1, 0.4);
+    const my = chairTop ? dy + dh - mh - dh * 0.12 : dy + dh * 0.12;
+    return '<g class="' + cls + '">' + rect('d', dx, dy, dw, dh, Math.min(dw, dh) * 0.08) + rect('m', x + (w - mw) / 2, my, mw, mh, mh / 2) +
+      rect('b', cx - bw / 2, by, bw, bh, bh / 2) + circ('c', cx, cy, r) + '</g>';
+  }
+
+  // Besprechungstisch mit Stühlen rundherum.
+  function meetingSVG(W, H, cap, cls) {
+    const horiz = W >= H;
+    const L = horiz ? W : H, S = horiz ? H : W;
+    const r = Math.min(S * 0.085, L * 0.07);
+    const gap = r * 1.35;
+    const tl = Math.max(L - 2 * (r * 2 + gap), L * 0.35);
+    const ts = Math.max(S - 2 * (r * 2 + gap), S * 0.3);
+    const cL = L / 2, cS = S / 2;
+    const k = Math.max(1, Math.floor(tl / (r * 2.7)));
+    const seats = [];
+    for (let j = 0; j < k; j++) {
+      const a = cL - tl / 2 + (j + 0.5) * tl / k;
+      seats.push([a, cS - ts / 2 - gap], [a, cS + ts / 2 + gap]);
+    }
+    if ((L - tl) / 2 > r * 2.6) seats.push([cL - tl / 2 - gap, cS], [cL + tl / 2 + gap, cS]);
+    const use = seats.slice(0, Math.max(2, Math.min(cap, seats.length)));
+    const xy = (a, b) => horiz ? [a, b] : [b, a];
+    const t0 = xy(cL - tl / 2, cS - ts / 2);
+    let out = rect('tbl', t0[0], t0[1], horiz ? tl : ts, horiz ? ts : tl, Math.min(tl, ts) * 0.18);
+    use.forEach((p) => { const q = xy(p[0], p[1]); out += circ('c', q[0], q[1], r); });
+    return '<g class="' + cls + '">' + out + '</g>';
+  }
+
+  // Lounge: Sofa an der langen Wand, Couchtisch, zwei Sessel.
+  function loungeSVG(W, H, cls) {
+    const horiz = W >= H;
+    const L = horiz ? W : H, S = horiz ? H : W;
+    const xy = (a, b) => horiz ? [a, b] : [b, a];
+    const wh = (a, b) => horiz ? [a, b] : [b, a];
+    const pad = S * 0.08;
+    const sofaL = L * 0.7, sofaS = S * 0.22;
+    let p = xy((L - sofaL) / 2, pad), d = wh(sofaL, sofaS);
+    let out = rect('sofa', p[0], p[1], d[0], d[1], sofaS * 0.35);
+    const tr = Math.min(S * 0.14, L * 0.12);
+    p = xy(L / 2, S * 0.52);
+    out += rect('tbl', p[0] - tr, p[1] - tr * 0.7, tr * 2, tr * 1.4, tr * 0.4);
+    const a = Math.min(S * 0.2, L * 0.2);
+    [L * 0.25, L * 0.75].forEach((x) => {
+      const q = xy(x - a / 2, S - pad - a);
+      out += rect('sofa', q[0], q[1], a, a, a * 0.3);
+      const c = xy(x, S - pad - a * 0.45);
+      out += circ('c', c[0], c[1], a * 0.22);
+    });
+    return '<g class="' + cls + '">' + out + '</g>';
+  }
+
+  // Workcafé / Game Room: runde Tische mit je vier Stühlen.
+  function cafeSVG(W, H, cls) {
+    const k = Math.max(1, Math.min(4, Math.round(W * H / 700)));
+    let out = '';
+    deskGrid(W, H, k).forEach((c) => {
+      const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+      const tr = Math.min(c.w, c.h) * 0.2, cr = tr * 0.45, d = tr + cr * 1.5;
+      out += circ('tbl', cx, cy, tr);
+      [[0, -d], [0, d], [-d, 0], [d, 0]].forEach((o) => { out += circ('c', cx + o[0], cy + o[1], cr); });
+    });
+    return '<g class="' + cls + '">' + out + '</g>';
+  }
+
+  // Komplettes Schema eines Raums; states[i] = 'free' | 'busy' | 'sel' je Platz.
+  function roomSVG(room, W, H, states, roomCls) {
+    if (room.seatMode) return deskGrid(W, H, room.seats).map((c, i) => deskSVG(c.x, c.y, c.w, c.h, c.chairTop, states[i] || 'free')).join('');
+    if (room.cat === 'lounge') return loungeSVG(W, H, roomCls);
+    if (room.cat === 'cafe') return cafeSVG(W, H, roomCls);
+    return meetingSVG(W, H, room.cap, roomCls);
+  }
+  const svgWrap = (W, H, inner) => '<svg class="schem" viewBox="0 0 ' + f2(W) + ' ' + f2(H) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + inner + '</svg>';
 
   const people = [
     ['p1', 'Anna Becker', '1110', '#5856d6'],
@@ -201,12 +310,12 @@
       const c = cats[r.cat];
       const rb = dayB.filter((b) => b.roomId === r.id).sort(byStart);
       let hit = null, busyN = 0;
-      const dots = [];
+      const seatStates = [];
       if (r.seatMode) {
         for (let i = 0; i < r.seats; i++) {
           const sb = validWin ? rb.find((b) => (b.seat === i || b.seat == null) && overlaps(b, win)) : null;
           if (sb) busyN++;
-          dots.push(sb ? 'seat-busy' : 'seat-free');
+          seatStates.push(sb ? 'busy' : 'free');
         }
         if (busyN === r.seats) hit = rb.filter((b) => overlaps(b, win)).sort((a, b) => toMin(a.end) - toMin(b.end))[0] || { end: '' };
       } else {
@@ -228,7 +337,7 @@
       el.title = r.name + ' · ' + c.label + ' · ' + statusTxt;
       el.setAttribute('aria-label', r.name + ', ' + c.label + ', ' + r.wing + ', ' + statusTxt + '. Buchung öffnen');
       el.innerHTML = '<span class="top"><span class="no">' + r.no + '</span><span class="status" style="background:' + (hit ? '#ff3b30' : (partial ? '#ff9f0a' : '#34c759')) + '"></span></span>' +
-        '<span class="seatdots" aria-hidden="true">' + dots.map((d) => '<i class="' + d + '"></i>').join('') + '</span>';
+        svgWrap(r.tw, r.th, roomSVG(r, r.tw, r.th, seatStates, hit ? 'busy' : 'free'));
     });
 
     $('rb-date-label').textContent = dayLabel(s.date);
@@ -266,8 +375,10 @@
     $('rb-dlg-title').textContent = room.name;
     const n = room.seats;
     $('rb-dlg-meta').textContent = c.label + ' · ' + room.wing + (room.seatMode ? ' · ' + n + (n === 1 ? ' Arbeitsplatz' : ' Arbeitsplätze') : ' · bis ' + room.cap + ' Personen');
-    $('rb-seat-group').hidden = !room.seatMode;
-    $('rb-seats').style.gridTemplateColumns = 'repeat(' + (n <= 3 ? Math.max(1, n) : (n === 4 ? 2 : (n <= 6 ? 3 : 4))) + ', minmax(0, 1fr))';
+    $('rb-seat-title').textContent = room.seatMode ? 'Platz wählen' : 'Raumplan';
+    const box = $('rb-seats');
+    box.style.aspectRatio = room.rw + ' / ' + room.rh;
+    box.style.width = 'min(100%, ' + Math.round(300 * room.rw / room.rh) + 'px)';
 
     $('rb-f-title').value = f.title;
     $('rb-f-person').value = f.personId;
@@ -305,21 +416,30 @@
     const relevant = (room.seatMode && seatSel != null) ? roomDay.filter((b) => b.seat === seatSel || b.seat == null) : roomDay;
     const slotClash = slotOk && relevant.some((b) => overlaps(b, form));
 
+    const W = room.rw, H = room.rh;
     if (room.seatMode) {
-      let free = 0;
-      $('rb-seats').innerHTML = Array.from({ length: room.seats }, (_, i) => {
+      let free = 0, selInfo = '';
+      $('rb-seats').innerHTML = deskGrid(W, H, room.seats).map((c, i) => {
         const b = slotOk ? roomDay.find((x) => (x.seat === i || x.seat == null) && overlaps(x, form)) : null;
         const p = b ? person(b.personId) : null;
         const sel = seatSel === i && !b;
         if (!b) free++;
-        const sub = b ? (p ? p.name : 'belegt') : (sel ? 'Ausgewählt' : 'Frei');
+        if (sel) selInfo = 'Ausgewählt: Platz ' + (i + 1) + '. Tippe auf einen anderen freien Tisch, um zu wechseln.';
         const tip = 'Platz ' + (i + 1) + (b ? ': belegt ' + b.start + '–' + b.end + (p ? ' von ' + p.name : '') : ': frei');
         const aria = 'Platz ' + (i + 1) + ', ' + (b ? 'belegt von ' + (p ? p.name : '') + ' ' + b.start + ' bis ' + b.end : 'frei');
-        return '<button type="button" class="seat" data-seat="' + i + '"' + (b ? ' disabled' : '') + ' aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(tip) + '">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path><path d="M12 16v4"></path></svg>' +
-          '<span class="sl">Platz ' + (i + 1) + '</span><span class="ss">' + esc(sub) + '</span></button>';
+        const pos = 'left:' + f2(c.x / W * 100) + '%;top:' + f2(c.y / H * 100) + '%;width:' + f2(c.w / W * 100) + '%;height:' + f2(c.h / H * 100) + '%';
+        const deskMid = c.chairTop ? 77 : 23;
+        return '<button type="button" class="seat-btn" data-seat="' + i + '" style="' + pos + '"' + (b ? ' disabled' : '') + ' aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(tip) + '">' +
+          svgWrap(c.w, c.h, deskSVG(0, 0, c.w, c.h, c.chairTop, b ? 'busy' : (sel ? 'sel' : 'free'))) +
+          '<span class="seat-no" style="top:' + deskMid + '%">' + (b && p ? esc(p.initials) : (i + 1)) + '</span></button>';
       }).join('');
       $('rb-seat-summary').textContent = free + ' von ' + room.seats + ' frei im Zeitraum';
+      $('rb-seat-hint').textContent = selInfo || (free ? 'Tippe auf einen freien Tisch (grüner Stuhl).' : 'Im gewählten Zeitraum ist kein Platz frei.');
+    } else {
+      const cls = !slotOk ? 'neutral' : (slotClash ? 'busy' : 'free');
+      $('rb-seats').innerHTML = svgWrap(W, H, roomSVG(room, W, H, [], cls));
+      $('rb-seat-summary').textContent = 'bis ' + room.cap + ' Personen';
+      $('rb-seat-hint').textContent = !slotOk ? '' : (slotClash ? 'Der Raum ist im gewählten Zeitraum belegt.' : 'Der ganze Raum wird für dich reserviert.');
     }
 
     $('rb-day-label').textContent = 'Belegung am ' + dayLabel(form.date);

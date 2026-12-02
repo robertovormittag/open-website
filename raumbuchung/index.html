@@ -56,7 +56,11 @@
       <div class="key">
         <span><i class="dot" style="background:#34c759"></i>Frei im Zeitraum</span>
         <span><i class="dot" style="background:#ff9f0a"></i>Teilweise belegt</span>
-        <span><i class="sq" style="background:#248a3d"></i><i class="sq" style="box-shadow:inset 0 0 0 1.5px #d70015"></i>Platz frei / belegt</span>
+        <span>
+          <svg class="key-desk" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="1.5" width="16" height="7.5" rx="1" fill="#fff" stroke="#1d1d1f" stroke-opacity=".5"></rect><rect x="6.6" y="17.2" width="6.8" height="2" rx="1" fill="#248a3d"></rect><circle cx="10" cy="13" r="3.6" fill="#248a3d"></circle></svg>
+          <svg class="key-desk" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="1.5" width="16" height="7.5" rx="1" fill="#f2f2f7" stroke="#1d1d1f" stroke-opacity=".3"></rect><rect x="6.6" y="17.2" width="6.8" height="2" rx="1" fill="#fff" stroke="#d70015"></rect><circle cx="10" cy="13" r="3.6" fill="#fff" stroke="#d70015" stroke-width="1.4"></circle></svg>
+          Tisch &amp; Platz frei / belegt
+        </span>
         <span><i class="swatch striped"></i><i class="dot" style="background:#ff3b30"></i>Belegt</span>
         <span><i class="swatch" style="background:#f7f7fa;box-shadow:inset 0 0 0 1px #e5e5ea"></i>Nicht buchbar</span>
       </div>
@@ -102,7 +106,10 @@
           <span id="rb-seat-title" class="label">Platz wählen</span>
           <span id="rb-seat-summary" class="small muted"></span>
         </div>
-        <div id="rb-seats" class="seats"></div>
+        <div id="rb-seats-wrap" class="seats-wrap">
+          <div id="rb-seats" class="room-schem"></div>
+        </div>
+        <p id="rb-seat-hint" class="small muted hint"></p>
       </div>
 
       <div class="stack-8">
