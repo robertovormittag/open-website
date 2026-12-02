@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raumbuchung Film</title>
+<style>
+:root { --bg: #f5f5f7; --ink: #1d1d1f; --muted: #86868b; --accent: #000046; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  background: var(--bg); transform-origin: 0 0; color: var(--ink);
+  font-family: "Inter Display", "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.abs { position: absolute; left: 0; top: 0; will-change: transform, opacity, filter; }
+.h { font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; white-space: nowrap; }
+.grey { color: var(--muted); }
+.green { background: linear-gradient(90deg, #248a3d, #0e7c86); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.navy { background: linear-gradient(90deg, #000046, #5856d6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.word { display: inline-block; }
+
+/* Browserfenster */
+#win { width: 1440px; height: 944px; border-radius: 18px; overflow: hidden; background: #fff; transform-origin: 50% 0;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 40px 120px rgba(0,0,0,0.18), 0 12px 32px rgba(0,0,0,0.08); }
+.bar { height: 44px; background: #f6f6f8; border-bottom: 1px solid #e5e5ea; display: flex; align-items: center; padding: 0 18px; gap: 8px; position: relative; }
+.bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.url { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 420px; height: 26px; border-radius: 8px; background: #e9e9ee;
+  display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 13px "Inter", sans-serif; color: #6e6e73; }
+#win img { display: block; width: 1440px; height: 900px; }
+
+/* Karten */
+.card { border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.05), 0 30px 90px rgba(0,0,0,0.14); }
+.card img { display: block; width: 100%; height: 100%; }
+#plan { width: 972px; height: 1032px; transform-origin: 0 0; }
+#ring { border-radius: 10px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent); }
+#dlg { width: 680px; height: 1058px; border-radius: 28px; transform-origin: 0 0; }
+#dlg img { position: absolute; inset: 0; }
+
+#toast { display: flex; align-items: center; gap: 14px; padding: 24px 38px; border-radius: 9999px; background: rgba(29,29,31,0.92); color: #fff;
+  font: 600 30px "Inter", sans-serif; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 24px 60px rgba(0,0,0,0.25); }
+
+/* iPhone */
+#phone { width: 398px; height: 830px; border-radius: 64px; background: #1d1d1f; padding: 14px; box-sizing: border-box;
+  box-shadow: 0 0 0 2px #3a3a3c, 0 50px 120px rgba(0,0,0,0.25); }
+#phone .screen { position: relative; width: 370px; height: 802px; border-radius: 50px; overflow: hidden; background: #f5f5f7; }
+#phone .screen img { width: 370px; display: block; margin-top: 50px; }
+#phone .screen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50px; background: #fff; }
+#phone .island { position: absolute; left: 50%; top: 12px; width: 110px; height: 32px; border-radius: 20px; background: #000; transform: translateX(-50%); }
+
+#cur { width: 40px; height: 40px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+#ripple { width: 120px; height: 120px; border-radius: 50%; background: rgba(0,0,70,0.18); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- Szene 1: Titel -->
+  <div id="t1" class="abs h" style="width:1920px; top:370px; text-align:center; font-size:156px"><span id="w1" class="word">Raum</span> <span id="w2" class="word">buchen.</span></div>
+  <div id="sub1" class="abs" style="width:1920px; top:585px; text-align:center; font-size:46px; font-weight:500; letter-spacing:-0.015em; color:#6e6e73">Die neue Raumbuchung der FI-SP.</div>
+
+  <!-- Szene 2: Übersicht -->
+  <div id="cap2" class="abs h" style="width:1920px; top:72px; text-align:center; font-size:80px">Alle Räume. <span class="grey">Auf einen Blick.</span></div>
+  <div id="win" class="abs">
+    <div class="bar">
+      <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+      <div class="url"><svg width="11" height="13" viewBox="0 0 11 13" aria-hidden="true"><rect x="1" y="5.5" width="9" height="7" rx="1.5" fill="#86868b"></rect><path d="M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#86868b" stroke-width="1.4" fill="none"></path></svg>Raumbuchung</div>
+    </div>
+    <img src="assets/desktop.png" alt="">
+  </div>
+
+  <!-- Szene 3: Grundriss -->
+  <div id="cap3" class="abs h" style="left:150px; top:400px; font-size:92px">
+    <div id="c3a">Tische und Plätze.</div>
+    <div id="c3b"><span class="green">Live belegt.</span></div>
+  </div>
+  <div id="cam3" class="abs" style="width:1920px; height:1080px">
+    <div id="plan" class="abs card"><img src="assets/plan.png" alt=""><div id="ring" class="abs"></div></div>
+  </div>
+
+  <!-- Szene 4: Buchen -->
+  <div id="cap4" class="abs h" style="left:150px; top:330px; font-size:104px">
+    <div id="c4a">Platz wählen.</div>
+    <div id="c4b">Buchen.</div>
+    <div id="c4c"><span class="navy">Fertig.</span></div>
+  </div>
+  <div id="dlg" class="abs card"><img id="d1" src="assets/dialog-1.png" alt=""><img id="d2" src="assets/dialog-2.png" alt=""></div>
+  <div id="toast" class="abs">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    Büro W.06, Platz 3 gebucht · 10:00–11:00 Uhr
+  </div>
+
+  <!-- Szene 5: Abschluss -->
+  <div id="phone" class="abs"><div class="screen"><img src="assets/mobile.png" alt=""><div class="island"></div></div></div>
+  <div id="end" class="abs" style="left:960px; top:360px">
+    <div id="e0" style="font:700 30px 'Inter', sans-serif; letter-spacing:0.02em; color:var(--accent)">FI-SP</div>
+    <div id="e1" class="h" style="font-size:128px; margin-top:10px">Raumbuchung.</div>
+    <div id="e2" style="font-size:46px; font-weight:500; letter-spacing:-0.015em; color:#6e6e73; margin-top:22px">Tisch finden. Platz buchen. Fertig.</div>
+  </div>
+
+  <!-- Zeiger -->
+  <div id="ripple" class="abs"></div>
+  <svg id="cur" class="abs" viewBox="0 0 24 32" aria-hidden="true"><path d="M2 2v24l6.4-6 4.3 10 3.8-1.6-4.2-9.8H21z" fill="#1d1d1f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const D = 15;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const eo5 = (x) => 1 - Math.pow(1 - x, 5);
+  const eio3 = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const ei3 = (x) => x * x * x;
+  const eob = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+  const mix = (a, b, p) => { const x = hex(a), y = hex(b); return 'rgb(' + x.map((v, i) => Math.round(lerp(v, y[i], p))).join(',') + ')'; };
+
+  // Geometrie aus der Aufnahme (CSS-Pixel)
+  const META = { tile: { x: 86.23, y: 600.21, w: 66.81, h: 37.98 }, seat: { x: 216.9, y: 358.1 }, book: { x: 462.66, y: 1008.53 } };
+  const PLAN = { x: 950, y: 40, s: 0.97 };
+  const TILE = { x: PLAN.x + META.tile.x * PLAN.s, y: PLAN.y + META.tile.y * PLAN.s };
+  const DLG = { cx: 1380, cy: 540, s: 0.92, w: 680, h: 1058 };
+  const dlgPt = (p) => ({ x: DLG.cx + (p.x - DLG.w / 2) * DLG.s, y: DLG.cy + (p.y - DLG.h / 2) * DLG.s });
+  const SEAT = dlgPt(META.seat), BOOK = dlgPt(META.book);
+
+  function set(id, o, tf, blur) {
+    const el = $(id);
+    el.style.opacity = o;
+    el.style.transform = tf || 'none';
+    el.style.filter = blur ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+    el.style.visibility = o <= 0.001 ? 'hidden' : 'visible';
+  }
+
+  function render(t) {
+    const P = (a, b, e) => (e || eo5)(clamp((t - a) / (b - a)));
+
+    // Szene 1: Titel
+    const o1 = P(2.35, 2.95, ei3);
+    [['w1', 0.15], ['w2', 0.38]].forEach((w) => {
+      const p = P(w[1], w[1] + 1.0);
+      set(w[0], p * (1 - o1), 'translateY(' + ((1 - p) * 60 - o1 * 90) + 'px)', (1 - p) * 16 + o1 * 10);
+    });
+    set('t1', 1);
+    const ps = P(1.0, 1.9);
+    set('sub1', ps * (1 - o1), 'translateY(' + ((1 - ps) * 30 - o1 * 90) + 'px)', (1 - ps) * 8);
+
+    // Szene 2: Browserfenster
+    const wi = P(2.45, 3.7), push = P(3.7, 6.3, eio3), wo = P(5.95, 6.55, ei3);
+    const ws = lerp(0.78, 0.88, wi) + 0.06 * push + 0.12 * wo;
+    const wy = lerp(1120, 220, wi) - 30 * push - 60 * wo;
+    set('win', wi > 0 ? 1 - wo : 0, 'translate(240px,' + wy + 'px) scale(' + ws + ')', wo * 12);
+    const c2 = P(2.8, 3.7);
+    set('cap2', c2 * (1 - wo), 'translateY(' + ((1 - c2) * 34 - wo * 40) + 'px)', (1 - c2) * 10);
+
+    // Szene 3: Grundriss mit Zoom auf Büro W.06
+    const pi = P(6.15, 7.2), zoom = P(8.95, 9.75, ei3), zo = P(9.35, 9.75);
+    set('plan', pi, 'translate(' + (PLAN.x + (1 - pi) * 140) + 'px,' + PLAN.y + 'px) scale(' + PLAN.s + ')', (1 - pi) * 10);
+    const cam = $('cam3');
+    cam.style.transformOrigin = TILE.x + 'px ' + TILE.y + 'px';
+    set('cam3', 1 - zo, 'scale(' + (1 + 3.2 * zoom) + ')');
+    const r = $('ring'), ri = P(8.72, 8.95);
+    r.style.left = (META.tile.x - META.tile.w / 2) + 'px'; r.style.top = (META.tile.y - META.tile.h / 2) + 'px';
+    r.style.width = META.tile.w + 'px'; r.style.height = META.tile.h + 'px';
+    set('ring', ri, 'scale(' + lerp(1.3, 1, ri) + ')');
+    const c3o = P(8.75, 9.25, ei3);
+    const c3a = P(6.4, 7.3), c3b = P(6.75, 7.65);
+    set('cap3', 1);
+    set('c3a', c3a * (1 - c3o), 'translateY(' + ((1 - c3a) * 40) + 'px)', (1 - c3a) * 10 + c3o * 8);
+    set('c3b', c3b * (1 - c3o), 'translateY(' + ((1 - c3b) * 40) + 'px)', (1 - c3b) * 10 + c3o * 8);
+
+    // Szene 4: Dialog, Platz wählen, buchen
+    const di = P(9.3, 10.1), dOut = P(11.95, 12.4, ei3);
+    const ds = lerp(0.12, DLG.s, di) * (1 - 0.06 * dOut);
+    const dcx = lerp(TILE.x, DLG.cx, di), dcy = lerp(TILE.y, DLG.cy, di);
+    set('dlg', di > 0 ? clamp(di * 2.5) * (1 - dOut) : 0, 'translate(' + (dcx - DLG.w / 2 * ds) + 'px,' + (dcy - DLG.h / 2 * ds) + 'px) scale(' + ds + ')', (1 - di) * 6 + dOut * 10);
+    $('d2').style.opacity = P(10.85, 11.1, eio3);
+
+    const s4o = P(12.85, 13.35, ei3);
+    const la = P(9.6, 10.4), lb = P(11.0, 11.7), lc = P(12.05, 12.75);
+    set('cap4', 1 - s4o, 'translateY(' + (-s4o * 40) + 'px)', s4o * 10);
+    set('c4a', la, 'translateY(' + ((1 - la) * 40) + 'px)', (1 - la) * 10);
+    set('c4b', lb, 'translateY(' + ((1 - lb) * 40) + 'px)', (1 - lb) * 10);
+    set('c4c', lc, 'translateY(' + ((1 - lc) * 40) + 'px)', (1 - lc) * 10);
+    $('c4a').style.color = mix('#1d1d1f', '#86868b', P(11.0, 11.5));
+    $('c4b').style.color = mix('#1d1d1f', '#86868b', P(12.05, 12.55));
+
+    const ti = P(12.0, 12.65, eob);
+    const tEl = $('toast'), tw = tEl.offsetWidth, th = tEl.offsetHeight;
+    set('toast', clamp(P(12.0, 12.3)) * (1 - s4o), 'translate(' + (DLG.cx - tw / 2) + 'px,' + (DLG.cy - th / 2 + (1 - ti) * 60 - s4o * 40) + 'px) scale(' + lerp(0.85, 1, ti) + ')', s4o * 10);
+
+    // Zeiger
+    let cx = 1700, cy = 980, co = 0, press = 0, rp = -1, rx = 0, ry = 0;
+    if (t < 9.3) {
+      co = P(7.55, 7.85) * (1 - P(9.0, 9.2));
+      const mv = P(7.85, 8.65, eio3);
+      cx = lerp(1640, TILE.x, mv); cy = lerp(1000, TILE.y, mv);
+      press = clamp(1 - Math.abs(t - 8.75) / 0.1);
+      rp = clamp((t - 8.72) / 0.5); rx = TILE.x; ry = TILE.y;
+    } else {
+      co = P(10.0, 10.25) * (1 - P(11.95, 12.2));
+      const m1 = P(10.2, 10.8, eio3), m2 = P(11.15, 11.75, eio3);
+      cx = lerp(lerp(1760, SEAT.x, m1), BOOK.x, m2); cy = lerp(lerp(1000, SEAT.y, m1), BOOK.y, m2);
+      if (t < 11.3) { press = clamp(1 - Math.abs(t - 10.85) / 0.1); rp = clamp((t - 10.82) / 0.5); rx = SEAT.x; ry = SEAT.y; }
+      else { press = clamp(1 - Math.abs(t - 11.82) / 0.1); rp = clamp((t - 11.8) / 0.5); rx = BOOK.x; ry = BOOK.y; }
+    }
+    set('cur', co, 'translate(' + (cx - 3) + 'px,' + (cy - 3) + 'px) scale(' + (1 - 0.15 * press) + ')');
+    const rpo = rp > 0 && rp < 1 ? (1 - rp) * co : 0;
+    set('ripple', rpo, 'translate(' + (rx - 60) + 'px,' + (ry - 60) + 'px) scale(' + lerp(0.2, 1, eo5(clamp(rp))) + ')');
+
+    // Szene 5: Abschluss
+    const ph = P(13.0, 14.1), e0 = P(13.3, 14.1), e1 = P(13.4, 14.2), e2 = P(13.7, 14.5);
+    const float = Math.sin(Math.max(0, t - 13) * 1.6) * 6;
+    set('phone', ph, 'translate(470px,' + (lerp(1150, 125, ph) + float * ph) + 'px) rotate(' + lerp(4, 0, ph) + 'deg)');
+    set('end', 1);
+    set('e0', e0, 'translateY(' + ((1 - e0) * 30) + 'px)', (1 - e0) * 8);
+    set('e1', e1, 'translateY(' + ((1 - e1) * 40) + 'px)', (1 - e1) * 12);
+    set('e2', e2, 'translateY(' + ((1 - e2) * 30) + 'px)', (1 - e2) * 8);
+  }
+
+  window.__render = render;
+  window.__duration = D;
+
+  const capture = /[?&]capture\b/.test(location.search);
+  function fit() {
+    if (capture) return;
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const st = $('stage');
+    st.style.transform = 'translate(' + (innerWidth - 1920 * s) / 2 + 'px,' + (innerHeight - 1080 * s) / 2 + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', fit);
+  fit();
+  render(0);
+  if (!capture) {
+    const t0 = performance.now();
+    const loop = (now) => { render(((now - t0) / 1000) % (D + 1)); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
