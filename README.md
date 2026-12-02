@@ -38,3 +38,14 @@ My first branch created directly in Visual Studio Code.
 
 Statische Webseite zur Raumbuchung (Grundriss, Platzwahl, Buchungsdialog) unter [`raumbuchung/`](raumbuchung/index.html).
 Reines HTML/CSS/JavaScript ohne Abhängigkeiten; Buchungen werden im `localStorage` des Browsers gespeichert.
+
+
+## Motion-Grafik
+
+15-Sekunden-Präsentationsfilm der Raumbuchung im Apple-Stil: [`promo/raumbuchung-promo.mp4`](promo/raumbuchung-promo.mp4) (1920×1080, 30 fps).
+Die Szene liegt als HTML in `promo/index.html` (im Browser öffnen, läuft in Schleife). Neu erzeugen:
+
+```bash
+node promo/tools/capture.js   # Screens der App aufnehmen
+node promo/tools/render.js    # Einzelbilder rendern und mit ffmpeg zu MP4 kodieren
+```
