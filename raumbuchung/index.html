@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raumbuchung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Hauptnavigation" class="nav">
+  <div class="nav-inner">
+    <span class="brand"><strong>FI-SP</strong> <span>Raumbuchung</span></span>
+    <span class="nav-right">
+      <button type="button" id="rb-today" class="link-btn">Heute</button>
+      <span id="rb-me-avatar" class="avatar" aria-hidden="true"></span>
+      <label for="rb-me" class="sr-only">Angemeldet als (Testperson)</label>
+      <select id="rb-me" class="nav-select"></select>
+    </span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Raum buchen.</h1>
+    <p>Tippe auf einen Raum im Grundriss, um ihn zu buchen. Grün heißt frei, gestreift heißt belegt.</p>
+  </header>
+
+  <section aria-label="Filter" class="card filters">
+    <div role="group" aria-label="Raumart" class="segmented" id="rb-segments"></div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span class="sr-only">Raum suchen</span>
+      <input class="rb-field" id="rb-search" type="search" placeholder="Raum suchen, z. B. N.05 oder Pool">
+    </label>
+    <div class="when">
+      <label for="rb-date">Datum</label>
+      <input id="rb-date" type="date" class="pill">
+      <label for="rb-start">Von</label>
+      <select id="rb-start" class="pill"></select>
+      <label for="rb-end">Bis</label>
+      <select id="rb-end" class="pill"></select>
+    </div>
+  </section>
+
+  <p role="alert" id="rb-window-error" class="error" hidden>Die Endzeit muss nach der Startzeit liegen.</p>
+
+  <div class="layout">
+    <section aria-labelledby="rb-plan-title" class="card plan-card">
+      <div class="plan-head">
+        <h2 id="rb-plan-title">Grundriss</h2>
+        <span id="rb-date-label" class="muted"></span>
+      </div>
+      <div class="plan-scroll">
+        <div class="plan" id="rb-plan"></div>
+      </div>
+      <div class="key">
+        <span><i class="dot" style="background:#34c759"></i>Frei im Zeitraum</span>
+        <span><i class="dot" style="background:#ff9f0a"></i>Teilweise belegt</span>
+        <span><i class="sq" style="background:#248a3d"></i><i class="sq" style="box-shadow:inset 0 0 0 1.5px #d70015"></i>Platz frei / belegt</span>
+        <span><i class="swatch striped"></i><i class="dot" style="background:#ff3b30"></i>Belegt</span>
+        <span><i class="swatch" style="background:#f7f7fa;box-shadow:inset 0 0 0 1px #e5e5ea"></i>Nicht buchbar</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card stats">
+        <span id="rb-window-label" class="muted"></span>
+        <span id="rb-free-seats" class="big"></span>
+        <span id="rb-total-seats"></span>
+        <span id="rb-free-rooms" class="muted"></span>
+      </div>
+
+      <div class="card list-card">
+        <h2>Buchungen am Tag</h2>
+        <p id="rb-day-empty" class="muted" hidden>An diesem Tag ist noch nichts gebucht.</p>
+        <ul id="rb-day-list" class="day-list"></ul>
+      </div>
+
+      <div class="card list-card">
+        <h2>Legende</h2>
+        <ul id="rb-legend" class="legend"></ul>
+        <p class="fine">Buchungen werden nur lokal in diesem Browser gespeichert. Für den Echtbetrieb fehlt die Anbindung an den Firmenkalender.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="rb-overlay" class="overlay" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="rb-dlg-title" class="dialog">
+    <div class="dlg-head">
+      <span id="rb-dlg-swatch" class="dlg-swatch"></span>
+      <div class="dlg-titles">
+        <h2 id="rb-dlg-title"></h2>
+        <span id="rb-dlg-meta" class="muted"></span>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Dialog schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+    </div>
+
+    <form id="rb-form" class="dlg-form" novalidate>
+      <div id="rb-seat-group" role="group" aria-labelledby="rb-seat-title" class="stack-8">
+        <div class="row-between">
+          <span id="rb-seat-title" class="label">Platz wählen</span>
+          <span id="rb-seat-summary" class="small muted"></span>
+        </div>
+        <div id="rb-seats" class="seats"></div>
+      </div>
+
+      <div class="stack-8">
+        <div class="row-between">
+          <span id="rb-day-label" class="label"></span>
+          <span id="rb-slot-text" class="label"></span>
+        </div>
+        <div id="rb-timeline" class="timeline"></div>
+        <div id="rb-ticks" class="ticks"></div>
+        <div id="rb-dlg-day" class="stack-4"></div>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="rb-f-title">Titel</label>
+          <input class="rb-field" id="rb-f-title" type="text" placeholder="z. B. Projektabstimmung">
+        </div>
+        <div class="field">
+          <label for="rb-f-person">Gebucht von</label>
+          <span class="field-right">
+            <span id="rb-f-avatar" class="avatar small-av" aria-hidden="true"></span>
+            <select id="rb-f-person" class="inset"></select>
+          </span>
+        </div>
+        <div class="field">
+          <label for="rb-f-date">Datum</label>
+          <span class="field-right"><input id="rb-f-date" type="date" class="inset"></span>
+        </div>
+        <div class="field">
+          <span>Zeit</span>
+          <span class="field-right">
+            <select id="rb-f-start" aria-label="Beginn" class="inset"></select>
+            <span aria-hidden="true" class="muted">–</span>
+            <select id="rb-f-end" aria-label="Ende" class="inset"></select>
+          </span>
+        </div>
+        <div class="field">
+          <label for="rb-f-people">Teilnehmende</label>
+          <input class="rb-field" id="rb-f-people" type="number" min="1" max="99" placeholder="Anzahl">
+        </div>
+      </div>
+
+      <div class="stack-6">
+        <label for="rb-f-note" class="label" style="padding-left:4px">Notiz</label>
+        <textarea class="rb-field note" id="rb-f-note" rows="2" placeholder="Catering, Technik, Gäste …"></textarea>
+      </div>
+
+      <p role="alert" id="rb-dlg-error" class="error" hidden></p>
+
+      <div class="actions">
+        <button type="button" class="btn secondary" data-close>Abbrechen</button>
+        <button type="submit" class="btn primary">Buchen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="rb-toast" role="status" class="toast" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+  <span id="rb-toast-text"></span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

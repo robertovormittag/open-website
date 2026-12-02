@@ -33,3 +33,8 @@ My first Git exercise directly in Visual Studio Code.
 ## Branch Training in VS Code
 
 My first branch created directly in Visual Studio Code.
+
+## Raumbuchung
+
+Statische Webseite zur Raumbuchung (Grundriss, Platzwahl, Buchungsdialog) unter [`raumbuchung/`](raumbuchung/index.html).
+Reines HTML/CSS/JavaScript ohne Abhängigkeiten; Buchungen werden im `localStorage` des Browsers gespeichert.
